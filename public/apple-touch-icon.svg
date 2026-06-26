@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Water Match">
+  <rect width="180" height="180" rx="42" fill="#073b4c"/>
+  <circle cx="90" cy="90" r="61" fill="#e0fbff"/>
+  <path d="M51 104c0-31 24-54 39-70 15 16 39 39 39 70 0 24-17 42-39 42s-39-18-39-42Z" fill="#38bdf8"/>
+  <path d="M66 106c8 13 21 19 37 17 11-1 20-6 27-14-6 24-22 36-41 36-24 0-40-17-40-42 5 3 10 4 17 3Z" fill="#14b8a6"/>
+  <path d="M65 89c16 8 34 8 50 0" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <text x="90" y="111" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="800" fill="#ffffff">W</text>
+</svg>

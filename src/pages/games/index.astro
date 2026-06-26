@@ -1,0 +1,124 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { externalGames, mainPlaygamaGame } from "@/data/externalGames";
+
+const featuredGames = [
+  {
+    href: "/play/",
+    title: mainPlaygamaGame.title,
+    shortTitle: mainPlaygamaGame.shortTitle,
+    category: mainPlaygamaGame.category,
+    description: "Play the main Playgama water-sorting iframe with the revenue catalog ID attached.",
+    thumbnail: mainPlaygamaGame.thumbnail,
+    accentClass: mainPlaygamaGame.accentClass,
+  },
+  ...externalGames.slice(0, 3).map((game) => ({
+    href: `/games/${game.slug}/`,
+    title: game.title,
+    shortTitle: game.shortTitle,
+    category: game.category,
+    description: game.description,
+    thumbnail: game.thumbnail,
+    accentClass: game.accentClass,
+  })),
+];
+
+const directoryGames = [
+  {
+    href: "/play/",
+    title: mainPlaygamaGame.title,
+    shortTitle: mainPlaygamaGame.shortTitle,
+    category: "Main Playgama game",
+    description: "The primary Water Match experience, embedded from Playgama with the catalog ID in the iframe URL.",
+    thumbnail: mainPlaygamaGame.thumbnail,
+    accentClass: mainPlaygamaGame.accentClass,
+  },
+  ...externalGames.map((game) => ({
+    href: `/games/${game.slug}/`,
+    title: game.title,
+    shortTitle: game.shortTitle,
+    category: game.category,
+    description: game.description,
+    thumbnail: game.thumbnail,
+    accentClass: game.accentClass,
+  })),
+];
+---
+
+<BaseLayout
+  title="Playgama Water Sorting Games"
+  description="Play Water Match and related Playgama water-sorting, color-matching, bubble, jewel, and triple-match games online."
+  seo={{
+    path: "/games",
+    seoTitle: "Playgama Water Sorting Games - Play Free Online",
+    keywords: ["Playgama water sorting games", "Water Match", "Magic Water Sort", "Color Water Sort", "Aqua Sort"],
+    schemaType: "CollectionPage",
+  }}
+>
+  <section class="games-directory">
+    <header class="games-directory-hero">
+      <div>
+        <h1>Playgama water-sorting games.</h1>
+        <p>Start with Water Match, then try related Playgama games built around color sorting, careful matching, bubble clears, jewel boards, and bright puzzle logic.</p>
+      </div>
+      <a class="games-directory-action" href="/play/"><span></span>Play Water Match</a>
+    </header>
+
+    <div class="games-feature-rail" aria-label="Featured Playgama water sorting games">
+      {featuredGames.map((game, index) => (
+        <a class:list={["games-feature-link", game.accentClass]} href={game.href}>
+          <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+          <div>
+            <span>{game.category}</span>
+            <strong>{game.shortTitle}</strong>
+          </div>
+          <small>{index === 0 ? "Main game" : "Related pick"}</small>
+        </a>
+      ))}
+    </div>
+
+    <section class="games-directory-main" aria-labelledby="games-directory-title">
+      <div class="games-directory-intro">
+        <h2 id="games-directory-title">Choose a Playgama game</h2>
+        <p>{directoryGames.length} sorting and matching browser games with Playgama iframe URLs and local guide pages.</p>
+      </div>
+
+      <div class="games-directory-list">
+        {directoryGames.map((game, index) => (
+          <a class:list={["games-directory-row", game.accentClass]} href={game.href}>
+            <span class="games-directory-number">{String(index + 1).padStart(2, "0")}</span>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="320" height="180" loading="lazy" />
+            <div>
+              <span>{game.category}</span>
+              <h3>{game.title}</h3>
+              <p>{game.description}</p>
+            </div>
+            <span class="games-directory-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="games-guide-strip" aria-labelledby="games-library-guide">
+      <h3 id="games-library-guide">Puzzle library guide</h3>
+      <div>
+        <article>
+          <h3>All games use Playgama embeds</h3>
+          <p>The main Water Match frame and every related game page use Playgama export URLs with the catalog ID attached. That keeps the game library aligned with Playgama while still giving each route its own focused page.</p>
+        </article>
+        <article>
+          <h3>How to choose a game</h3>
+          <p>Choose Water Match for the main water-sorting route, Color Water Sort or Aqua Sort for close liquid puzzles, Nuts Puzzle for object sorting, and the match games when you want quicker board-clearing rhythm.</p>
+        </article>
+        <article>
+          <h3>Why related cards matter</h3>
+          <p>The cards around the iframe keep visitors inside Playgama games related by theme or control style. They are real game links with real thumbnails, not generic stats or placeholder tips.</p>
+        </article>
+      </div>
+    </section>
+  </section>
+</BaseLayout>

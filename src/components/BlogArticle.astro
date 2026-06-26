@@ -1,0 +1,151 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { articles, type Article } from "@/data/articles";
+import { siteConfig } from "@/data/siteConfig";
+
+type Props = {
+  article: Article;
+};
+
+const { article } = Astro.props;
+const published = new Date(article.datePublished).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+const modified = new Date(article.dateModified).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+const related = [
+  ...articles.filter((item) => item.slug !== article.slug && item.category === article.category),
+  ...articles.filter((item) => item.slug !== article.slug && item.category !== article.category),
+].slice(0, 3);
+const tags = article.keywords.slice(0, 6);
+const path = `/blog/${article.slug}`;
+const shortenMeta = (value: string, maxLength: number) => {
+  if (value.length <= maxLength) return value;
+  const trimmed = value.slice(0, maxLength - 3).replace(/\s+\S*$/, "");
+  return `${trimmed}...`;
+};
+const articleSeoTitle = shortenMeta(`${article.title} | Water Match Strategy`, 58);
+const articleMetaDescription = shortenMeta(article.description, 152);
+const [contactLocal, contactDomain] = siteConfig.contactEmail.split("@");
+const feedbackSubject = `Comment on: ${article.title}`;
+const articleStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.description,
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    author: {
+      "@type": "Organization",
+      name: siteConfig.publisherName,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.publisherName,
+      url: siteConfig.siteUrl,
+    },
+    mainEntityOfPage: `${siteConfig.siteUrl}${path}`,
+    keywords: article.keywords.join(", "),
+  },
+];
+---
+
+<BaseLayout
+  title={article.title}
+  description={article.description}
+  seo={{ title: article.title, seoTitle: articleSeoTitle, description: articleMetaDescription, keywords: article.keywords, schemaType: "Article", path }}
+  structuredData={articleStructuredData}
+>
+  <article class="blog-article">
+    <header class="blog-article-header">
+      <nav class="crumbs"><a href="/blog/">Blog</a><span>/</span><span>{article.category}</span></nav>
+      <div class="blog-article-kicker">
+        <span>{article.category}</span>
+        <time datetime={article.datePublished}>{published}</time>
+        <span>{article.readTime}</span>
+      </div>
+      <h1>{article.title}</h1>
+      <p>{article.description}</p>
+      <div class="author-byline">
+        <strong>{siteConfig.publisherName}</strong>
+        <span>Updated {modified}</span>
+      </div>
+    </header>
+
+    <div class="blog-article-shell">
+      <main class="blog-article-main">
+        <section class="article-plain-summary" aria-label="Quick summary">
+          <p>
+            <strong>Quick summary.</strong>
+            This guide focuses on practical Water Match habits you can test in the next level. Read one idea, play a few attempts, then come back for the next adjustment.
+          </p>
+        </section>
+        <div class="article-content" set:html={article.html} />
+
+        <section class="article-tags-box" aria-label="Article tags">
+          <span class="article-tags-label">Filed under:</span>
+          <a class="article-tag article-tag-category" href="/blog/">{article.category}</a>
+          {tags.map((tag) => <span class="article-tag">{tag}</span>)}
+        </section>
+
+        <section class="comment-box">
+          <div>
+            <p class="comment-label">Comments and feedback</p>
+            <h3>Have a note about this guide?</h3>
+            <p>Send a correction, question, or route tip. We use feedback to improve future updates.</p>
+          </div>
+          <a
+            class="secondary-action"
+            href="/contact/"
+            data-email-action
+            data-email-local={contactLocal}
+            data-email-domain={contactDomain}
+            data-email-subject={feedbackSubject}
+          >
+            Email a comment
+          </a>
+        </section>
+
+        {related.length > 0 && (
+          <nav class="related-articles" aria-label="Continue reading">
+            <h3>Read next</h3>
+            <div>
+              {related.map((item) => (
+                <a href={`/blog/${item.slug}/`}>
+                  <span>{item.category}</span>
+                  <strong>{item.title}</strong>
+                  <small>{item.readTime}</small>
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </main>
+
+      <aside class="blog-article-aside" aria-label="Article tools">
+        <div class="article-side-card">
+          <p>Details</p>
+          <dl>
+            <div><dt>Category</dt><dd>{article.category}</dd></div>
+            <div><dt>Read time</dt><dd>{article.readTime}</dd></div>
+            <div><dt>Updated</dt><dd>{modified}</dd></div>
+          </dl>
+          <a class="article-side-link" href="/play/">Play Water Match</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll("[data-email-action]").forEach((link) => {
+        const local = link.dataset.emailLocal;
+        const domain = link.dataset.emailDomain;
+        const subject = link.dataset.emailSubject || "Water Match feedback";
+        if (local && domain) {
+          const protocol = ["mai", "lto:"].join("");
+          const at = String.fromCharCode(64);
+          link.setAttribute("href", `${protocol}${local}${at}${domain}?subject=${encodeURIComponent(subject)}`);
+        }
+      });
+    })();
+  </script>
+</BaseLayout>
